@@ -8,7 +8,30 @@ use Illuminate\Support\Facades\Hash;
 
 uses(RefreshDatabase::class);
 
+test('home page renders Training Institute layout and redirects authenticated guests from login', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('Training Institute Management System')
+        ->assertSee('Login')
+        ->assertSee('Register')
+        ->assertDontSee('Deploy now');
+
+    $user = User::factory()->create(['name' => 'Alex']);
+
+    $this->actingAs($user)
+        ->get('/')
+        ->assertOk()
+        ->assertSee('Welcome back, Alex.')
+        ->assertSee('Manage Courses')
+        ->assertSee('Manage Students');
+
+    $this->actingAs($user)
+        ->get(route('login'))
+        ->assertRedirect(route('courses.index'));
+});
+
 test('guest sees register and login links in navbar and cannot access protected routes', function () {
+
     $this->get(route('login'))
         ->assertOk()
         ->assertSee('Register')
