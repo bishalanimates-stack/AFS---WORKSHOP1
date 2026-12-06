@@ -1,38 +1,13 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Edit Course</title>
-</head>
-<body>
+<x-layouts.app title="Edit Course">
+    <h1>Edit Course</h1>
 
-<h1>Edit Course</h1>
+    <form action="{{ route('courses.update', $course) }}" method="POST">
+        @csrf
+        @method('PUT')
 
-@if($errors->any())
-    <ul>
-        @foreach($errors->all() as $error)
-            <li>{{ $error }}</li>
-        @endforeach
-    </ul>
-@endif
+        @include('course._form')
 
-<form action="/courses/{{ $course->id }}" method="POST">
-    @csrf
-    @method('PUT')
-
-    <label>Course Name</label>
-    <input type="text" name="name" value="{{ old('name', $course->name) }}">
-    <br><br>
-
-    <label>Course Code</label>
-    <input type="text" name="code" value="{{ old('code', $course->code) }}">
-    <br><br>
-
-    <label>Description</label>
-    <textarea name="description">{{ old('description', $course->description) }}</textarea>
-    <br><br>
-
-    <button type="submit">Update Course</button>
-</form>
-
-</body>
-</html>
+        <button type="submit" class="btn">Update Course</button>
+        <a href="{{ route('courses.show', $course) }}">Cancel</a>
+    </form>
+</x-layouts.app>
