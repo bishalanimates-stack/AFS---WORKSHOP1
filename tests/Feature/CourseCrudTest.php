@@ -1,22 +1,29 @@
 <?php
 
 use App\Models\Course;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 test('courses index displays layout navbar, footer, and empty message', function () {
-    $response = $this->get(route('courses.index'));
+    $user = User::factory()->create(['role' => 'user']);
+
+    $response = $this->actingAs($user)->get(route('courses.index'));
 
     $response->assertOk()
         ->assertSee('Training Institute')
         ->assertSee('Students')
         ->assertSee('Courses')
+        ->assertSee('Log Out')
         ->assertSee('Training Institute Management System')
         ->assertSee('No courses found.');
 });
 
-test('a course can be created, viewed, edited, and deleted', function () {
+test('a course can be created, viewed, edited, and deleted by its owner', function () {
+    $user = User::factory()->create(['role' => 'user']);
+    $this->actingAs($user);
+
     $this->get(route('courses.create'))
         ->assertOk()
         ->assertSee('Create Course');
@@ -31,6 +38,7 @@ test('a course can be created, viewed, edited, and deleted', function () {
         ->assertSessionHas('success', 'Course Laravel Fundamentals created successfully!');
 
     $course = Course::where('code', 'LAR101')->firstOrFail();
+    expect($course->user_id)->toBe($user->id);
 
     $this->get(route('courses.index'))
         ->assertOk()
@@ -67,10 +75,13 @@ test('a course can be created, viewed, edited, and deleted', function () {
 });
 
 test('course validation rejects empty input and duplicate code', function () {
+    $user = User::factory()->create(['role' => 'user']);
+    $this->actingAs($user);
+
     $this->post(route('courses.store'), [])
         ->assertSessionHasErrors(['name', 'code']);
 
-    Course::create([
+    $user->courses()->create([
         'name' => 'Existing Course',
         'code' => 'CS101',
         'description' => 'First',
@@ -86,5 +97,7 @@ test('course validation rejects empty input and duplicate code', function () {
 });
 
 test('missing course returns 404', function () {
-    $this->get('/courses/9999')->assertNotFound();
+    $user = User::factory()->create(['role' => 'user']);
+
+    $this->actingAs($user)->get('/courses/9999')->assertNotFound();
 });

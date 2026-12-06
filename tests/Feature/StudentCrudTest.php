@@ -1,22 +1,29 @@
 <?php
 
 use App\Models\Student;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 test('students index displays layout navbar, footer, and empty message', function () {
-    $response = $this->get(route('students.index'));
+    $user = User::factory()->create(['role' => 'user']);
+
+    $response = $this->actingAs($user)->get(route('students.index'));
 
     $response->assertOk()
         ->assertSee('Training Institute')
         ->assertSee('Students')
         ->assertSee('Courses')
+        ->assertSee('Log Out')
         ->assertSee('Training Institute Management System')
         ->assertSee('No students found.');
 });
 
 test('a student can be created, viewed, edited, and deleted', function () {
+    $user = User::factory()->create(['role' => 'user']);
+    $this->actingAs($user);
+
     $this->get(route('students.create'))
         ->assertOk()
         ->assertSee('Create Student');
@@ -74,6 +81,9 @@ test('a student can be created, viewed, edited, and deleted', function () {
 });
 
 test('student validation rejects empty input and duplicate email', function () {
+    $user = User::factory()->create(['role' => 'user']);
+    $this->actingAs($user);
+
     $this->post(route('students.store'), [])
         ->assertSessionHasErrors(['name', 'email', 'phone']);
 
@@ -94,5 +104,7 @@ test('student validation rejects empty input and duplicate email', function () {
 });
 
 test('missing student returns 404', function () {
-    $this->get('/students/9999')->assertNotFound();
+    $user = User::factory()->create(['role' => 'user']);
+
+    $this->actingAs($user)->get('/students/9999')->assertNotFound();
 });
